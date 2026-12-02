@@ -1,0 +1,62 @@
+{
+  "game": "G1721 Eclipse Astrolabe",
+  "artDirection": {
+    "style": "Cinematic astronomical brass & carved obsidian observatory above clouds",
+    "palette": {
+      "midnightNavy": "#071426",
+      "deepCosmicBlue": "#102D50",
+      "eclipseViolet": "#6037A6",
+      "celestialCyan": "#54E6FF",
+      "auroraTeal": "#35D6B4",
+      "solarAmber": "#FFB547",
+      "warmGold": "#D7B56D",
+      "starlightWhite": "#F3F6FF",
+      "penumbraPurple": "#9274E8"
+    }
+  },
+  "assets": [
+    {
+      "id": "favicon",
+      "path": "/favicon.svg",
+      "type": "icon",
+      "source": { "kind": "original-authored", "author": "Eclipse Astrolabe Studio" },
+      "license": "MIT",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "astrolabe-procedural-mesh",
+      "path": "src/mechanics/AstrolabeController.js",
+      "type": "3d-procedural-pbr",
+      "pivots": "Centered gimbal ring origins for azimuth (Y) and elevation (X)",
+      "source": { "kind": "original-procedural-threejs" },
+      "license": "MIT",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "explorer-character-rig",
+      "path": "src/characters/Player.js",
+      "type": "3d-procedural-articulated-character",
+      "pivots": "Hip, shoulder, elbow, knee, head, and compass joints",
+      "source": { "kind": "original-procedural-threejs" },
+      "license": "MIT",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "observatory-dome-and-stone-textures",
+      "path": "src/environment/ProceduralTextures.js",
+      "type": "procedural-canvas-pbr-textures",
+      "dimensions": "512x512 (power-of-two)",
+      "source": { "kind": "original-procedural-canvas" },
+      "license": "MIT",
+      "technical_checks_passed": true
+    },
+    {
+      "id": "web-audio-synthesizer",
+      "path": "src/audio/AudioManager.js",
+      "type": "procedural-web-audio",
+      "source": { "kind": "original-procedural-webaudio" },
+      "license": "MIT",
+      "technical_checks_passed": true
+    }
+  ]
+}

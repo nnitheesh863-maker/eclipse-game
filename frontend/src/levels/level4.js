@@ -1,0 +1,87 @@
+export const level4Data = {
+  id: 4,
+  name: 'The Fractured Orbit',
+  difficulty: 'medium',
+  dawnCountdownSeconds: 270,
+  baseToleranceDeg: 5,
+  spawn: { x: -14, y: 0.9, z: 16 },
+  introCameraFrom: { x: 22, y: 19, z: 22 },
+  tutorialSteps: [
+    'Scan 4 fractured constellations across the broken orbital decks.',
+    'Restore all 3 disconnected orbital astrolabes across rising sky bridges.',
+    'Never linger on cracked tiles when a creeping penumbra approaches.',
+  ],
+  platforms: [
+    { type: 'circle', x: -14, y: 0, z: 16, radius: 4.5, trim: 'brass' },
+    { type: 'circle', x: -14, y: 0.6, z: 2, radius: 4.2, trim: 'cyan' },
+    { type: 'circle', x: 0, y: 1.4, z: 2, radius: 4.4, trim: 'brass' },
+    { type: 'circle', x: 14, y: 2.0, z: 2, radius: 4.2, trim: 'cyan' },
+    { type: 'circle', x: 0, y: 2.6, z: -12, radius: 4.5, trim: 'cyan' },
+    { type: 'circle', x: 0, y: 3.4, z: -22, radius: 4.4, trim: 'brass' },
+  ],
+  collapsingTiles: [
+    // South-west bridge
+    { x: -14, y: 0.2, z: 10.2, width: 2.4, depth: 2.4 },
+    { x: -14, y: 0.45, z: 7.4, width: 2.4, depth: 2.4 },
+    // West -> Center bridge
+    { x: -8.6, y: 0.95, z: 2, width: 2.3, depth: 2.3 },
+    { x: -5.8, y: 1.2, z: 2, width: 2.3, depth: 2.3 },
+    // Center -> East bridge
+    { x: 5.8, y: 1.65, z: 2, width: 2.3, depth: 2.3 },
+    { x: 8.6, y: 1.85, z: 2, width: 2.3, depth: 2.3 },
+    // East -> North orbital hub
+    { x: 10.2, y: 2.2, z: -3.2, width: 2.4, depth: 2.4 },
+    { x: 6.8, y: 2.4, z: -6.6, width: 2.4, depth: 2.4 },
+    { x: 3.6, y: 2.55, z: -9.4, width: 2.4, depth: 2.4 },
+    // Final ascent to Observation Deck
+    { x: 0, y: 3.05, z: -17.0, width: 2.5, depth: 2.5 },
+  ],
+  referenceStars: [
+    { id: 'spica', name: 'Spica Horizon', azimuth: 162, elevation: 28 },
+    { id: 'procyon', name: 'Procyon Gate', azimuth: 72, elevation: 49 },
+    { id: 'antares', name: 'Antares Core', azimuth: 254, elevation: 37 },
+    { id: 'fomalhaut', name: 'Fomalhaut Rim', azimuth: 350, elevation: 62 },
+  ],
+  targetBearing: { azimuth: 196, elevation: 55 },
+  stations: [
+    {
+      id: 'st-4a',
+      label: 'West Orbital Ring',
+      x: -14,
+      y: 1.05,
+      z: 2,
+      initialAzimuth: 95,
+      initialElevation: 28,
+      targetAzimuth: 196,
+      targetElevation: 55,
+    },
+    {
+      id: 'st-4b',
+      label: 'East Orbital Ring',
+      x: 14,
+      y: 2.45,
+      z: 2,
+      initialAzimuth: 300,
+      initialElevation: 25,
+      targetAzimuth: 72,
+      targetElevation: 49,
+    },
+    {
+      id: 'st-4c',
+      label: 'North Fracture Node',
+      x: 0,
+      y: 3.05,
+      z: -12,
+      initialAzimuth: 115,
+      initialElevation: 68,
+      targetAzimuth: 340,
+      targetElevation: 42,
+    },
+  ],
+  penumbraZones: [
+    { startX: -3.5, endX: 3.5, startZ: 2, endZ: 2, y: 1.45, radius: 2.8, speed: 0.9, phase: 0 },
+    { startX: 11, endX: 17, startZ: -1, endZ: 5, y: 2.05, radius: 2.6, speed: 0.92, phase: 1.1 },
+    { startX: -3.5, endX: 3.5, startZ: -12, endZ: -12, y: 2.65, radius: 2.8, speed: 0.98, phase: 2.3 },
+  ],
+  beacon: { x: 0, y: 3.85, z: -22, label: 'Elevated Observation Deck' },
+};

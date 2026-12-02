@@ -1,0 +1,50 @@
+export const level1Data = {
+  id: 1,
+  name: 'The First Alignment',
+  difficulty: 'easy',
+  dawnCountdownSeconds: 180,
+  baseToleranceDeg: 10,
+  spawn: { x: 0, y: 0.9, z: 14 },
+  introCameraFrom: { x: -16, y: 12, z: 24 },
+  tutorialSteps: [
+    'Use WASD or Arrow keys to explore the Entrance Balcony. Drag mouse (or click canvas) to orbit camera.',
+    'Press F (or click Scan Star) to record the 3 reference stars in the sky dome.',
+    'Cross the unstable stone tiles quickly — they collapse 2.0 seconds after being stepped on!',
+    'Stand at the Entrance Astrolabe, press E, align the Umbra onto the golden ring, then ignite the Celestial Beacon.',
+  ],
+  platforms: [
+    { type: 'circle', x: 0, y: 0, z: 14, radius: 6.2, trim: 'brass' },
+    { type: 'box', x: 0, y: 0, z: 5.5, width: 3.4, depth: 3.6, trim: 'brass', isBridge: true },
+    { type: 'circle', x: 0, y: 0.2, z: -5.5, radius: 5.4, trim: 'cyan' },
+    { type: 'circle', x: 0, y: 0.6, z: -15.5, radius: 4.2, trim: 'brass' },
+  ],
+  collapsingTiles: [
+    { x: 0, y: 0.15, z: 9.2, width: 2.5, depth: 2.5 },
+    { x: 0, y: 0.2, z: 1.8, width: 2.5, depth: 2.5 },
+    { x: 0, y: 0.25, z: -0.9, width: 2.5, depth: 2.5 },
+    { x: 0, y: 0.45, z: -11.4, width: 2.6, depth: 2.6 },
+  ],
+  referenceStars: [
+    { id: 'polaris', name: 'Polaris Prime', azimuth: 0, elevation: 42 },
+    { id: 'vega', name: 'Vega Meridian', azimuth: 48, elevation: 34 },
+    { id: 'altair', name: 'Altair Zenith', azimuth: 318, elevation: 38 },
+  ],
+  targetBearing: { azimuth: 25, elevation: 42 },
+  stations: [
+    {
+      id: 'st-1',
+      label: 'Entrance Astrolabe',
+      x: 0,
+      y: 0.65,
+      z: -5.5,
+      initialAzimuth: 335,
+      initialElevation: 22,
+      targetAzimuth: 25,
+      targetElevation: 42,
+    },
+  ],
+  penumbraZones: [
+    { startX: -4.5, endX: 4.5, startZ: -5.5, endZ: -5.5, y: 0.25, radius: 2.4, speed: 0.38, phase: 0 },
+  ],
+  beacon: { x: 0, y: 1.05, z: -15.5, label: 'First Celestial Beacon' },
+};
