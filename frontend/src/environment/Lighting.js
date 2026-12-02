@@ -5,42 +5,55 @@ export class Lighting {
     this.group = new THREE.Group();
     parentGroup.add(this.group);
 
-    this.hemiLight = new THREE.HemisphereLight(0x80b5ff, 0x0c172b, 1.05);
+    // Rich dark cosmic ambient contrast (cool upper sky, deep obsidian ground bounce)
+    this.hemiLight = new THREE.HemisphereLight(0x5278b8, 0x050811, 0.72);
     this.group.add(this.hemiLight);
 
-    // Primary eclipse/moonlight casting soft shadows across balconies
-    this.keyLight = new THREE.DirectionalLight(0xd9e8ff, 1.85);
-    this.keyLight.position.set(18, 36, 14);
+    // Primary moonlight casting crisp soft shadows across dark stone balconies
+    this.keyLight = new THREE.DirectionalLight(0xcbe0ff, 2.05);
+    this.keyLight.position.set(20, 38, 16);
     this.keyLight.castShadow = true;
     this.keyLight.shadow.mapSize.set(2048, 2048);
     this.keyLight.shadow.camera.near = 4;
-    this.keyLight.shadow.camera.far = 110;
+    this.keyLight.shadow.camera.far = 115;
     const bound = 34;
     this.keyLight.shadow.camera.left = -bound;
     this.keyLight.shadow.camera.right = bound;
     this.keyLight.shadow.camera.top = bound;
     this.keyLight.shadow.camera.bottom = -bound;
-    this.keyLight.shadow.bias = -0.0005;
+    this.keyLight.shadow.bias = -0.0004;
+    this.keyLight.shadow.normalBias = 0.02;
     this.group.add(this.keyLight);
 
-    // Solar rim light warming up as dawn approaches
-    this.solarRimLight = new THREE.DirectionalLight(0xffb547, 0.85);
+    // Warm solar-eclipse amber rim light cutting silhouettes out of the dark stone
+    this.solarRimLight = new THREE.DirectionalLight(0xffa438, 1.25);
     this.solarRimLight.position.set(-22, 16, -42);
     this.group.add(this.solarRimLight);
 
-    // Volumetric-style light shaft cones from dome aperture
-    const shaftGeo = new THREE.ConeGeometry(16, 42, 24, 1, true);
+    // Dual layered volumetric-style light shafts descending from the dome aperture
     const shaftMat = new THREE.MeshBasicMaterial({
-      color: 0x6037a6,
+      color: 0x5c36a4,
       transparent: true,
-      opacity: 0.055,
+      opacity: 0.045,
       side: THREE.DoubleSide,
       depthWrite: false,
       blending: THREE.AdditiveBlending,
     });
-    this.lightShaft = new THREE.Mesh(shaftGeo, shaftMat);
+    this.lightShaft = new THREE.Mesh(new THREE.ConeGeometry(16, 44, 24, 1, true), shaftMat);
     this.lightShaft.position.set(0, 14, -4);
     this.group.add(this.lightShaft);
+
+    const innerShaftMat = new THREE.MeshBasicMaterial({
+      color: 0x54e6ff,
+      transparent: true,
+      opacity: 0.025,
+      side: THREE.DoubleSide,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+    });
+    this.innerShaft = new THREE.Mesh(new THREE.ConeGeometry(7.5, 42, 20, 1, true), innerShaftMat);
+    this.innerShaft.position.set(0, 14, -4);
+    this.group.add(this.innerShaft);
   }
 
   applyGraphicsQuality(quality) {
@@ -51,13 +64,13 @@ export class Lighting {
       this.keyLight.shadow.map = null;
     }
     this.lightShaft.visible = quality !== 'low';
+    this.innerShaft.visible = quality === 'high';
   }
 
   update(dawnProgress = 0, totality = 0) {
-    // Dawn warms the solar rim light and lifts ambient illumination
-    this.solarRimLight.intensity = 0.75 + dawnProgress * 1.9;
-    this.hemiLight.intensity = 1.0 + dawnProgress * 0.45 - totality * 0.2;
-    this.lightShaft.material.color.setHex(dawnProgress > 0.75 ? 0xffb547 : 0x6037a6);
-    this.lightShaft.material.opacity = 0.045 + totality * 0.05;
+    this.solarRimLight.intensity = 1.1 + dawnProgress * 1.8;
+    this.hemiLight.intensity = 0.68 + dawnProgress * 0.35 - totality * 0.16;
+    this.lightShaft.material.color.setHex(dawnProgress > 0.75 ? 0xffb547 : 0x5c36a4);
+    this.lightShaft.material.opacity = 0.038 + totality * 0.048;
   }
 }

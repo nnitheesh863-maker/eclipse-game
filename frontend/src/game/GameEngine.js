@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { computeLevelScore } from '../../../shared/gameConstants.js';
+import { computeLevelScore } from '../shared/gameConstants.js';
 import { DEFAULT_SETTINGS, STORAGE_KEYS } from '../utils/Constants.js';
 import { radToDeg, normalizeAngle } from '../utils/MathUtils.js';
 import { SceneManager } from './SceneManager.js';
@@ -94,7 +94,8 @@ export class GameEngine {
 
     this.loop = new GameLoop(
       (dt) => this.update(dt),
-      () => this.sceneManager.render()
+      () => this.sceneManager.render(),
+      () => this.sceneManager.stepDownPixelRatio()
     );
     this.loop.start();
   }
@@ -474,6 +475,13 @@ export class GameEngine {
       } else {
         this.pauseGame();
       }
+      this.inputController.endFrame();
+      return;
+    }
+
+    // Instant level restart (R key)
+    if (this.inputController.consumePress('KeyR') && !this.astrolabeController.isAdjusting) {
+      this.startLevel(this.state.levelId);
       this.inputController.endFrame();
       return;
     }

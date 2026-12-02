@@ -1,12 +1,11 @@
 import * as THREE from 'three';
-import { PALETTE } from '../utils/Constants.js';
 
 export class SceneManager {
   constructor(container) {
     this.container = container;
     this.scene = new THREE.Scene();
-    this.scene.background = new THREE.Color(PALETTE.midnightNavy);
-    this.scene.fog = new THREE.FogExp2(PALETTE.midnightNavy, 0.0085);
+    this.scene.background = new THREE.Color(0x040710);
+    this.scene.fog = new THREE.FogExp2(0x050914, 0.0092);
 
     this.camera = new THREE.PerspectiveCamera(
       58,
@@ -20,8 +19,9 @@ export class SceneManager {
       this.renderer = new THREE.WebGLRenderer({
         antialias: true,
         powerPreference: 'high-performance',
+        stencil: false,
       });
-    } catch (err) {
+    } catch {
       this.webglSupported = false;
       this.renderer = null;
       return;
@@ -32,12 +32,18 @@ export class SceneManager {
     this.renderer.shadowMap.enabled = true;
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    this.renderer.toneMappingExposure = 1.15;
+    this.renderer.toneMappingExposure = 1.18;
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
 
     this.container.appendChild(this.renderer.domElement);
 
-    // Persistent root groups so level transitions can cleanly dispose level geometry
+    // Pre-bake dark astronomical PBR environment reflections once for realistic metals & stone
+    this.envRenderTarget = this._buildAstronomicalEnvironment();
+    if (this.envRenderTarget) {
+      this.scene.environment = this.envRenderTarget.texture;
+      this.scene.environmentIntensity = 0.92;
+    }
+
     this.environmentGroup = new THREE.Group();
     this.levelGroup = new THREE.Group();
     this.effectsGroup = new THREE.Group();
@@ -45,6 +51,55 @@ export class SceneManager {
 
     this._onResize = this.handleResize.bind(this);
     window.addEventListener('resize', this._onResize);
+  }
+
+  _buildAstronomicalEnvironment() {
+    try {
+      const pmrem = new THREE.PMREMGenerator(this.renderer);
+      pmrem.compileEquirectangularShader();
+
+      const envScene = new THREE.Scene();
+      envScene.background = new THREE.Color(0x050914);
+
+      const domeGeo = new THREE.SphereGeometry(20, 24, 16);
+      const domeMat = new THREE.MeshBasicMaterial({ color: 0x0a1324, side: THREE.BackSide });
+      envScene.add(new THREE.Mesh(domeGeo, domeMat));
+
+      // Cool moonlight specular patch
+      const moonPatch = new THREE.Mesh(
+        new THREE.PlaneGeometry(14, 14),
+        new THREE.MeshBasicMaterial({ color: 0x8fb8ff })
+      );
+      moonPatch.position.set(10, 14, 8);
+      moonPatch.lookAt(0, 0, 0);
+      envScene.add(moonPatch);
+
+      // Warm solar-eclipse amber rim patch
+      const sunPatch = new THREE.Mesh(
+        new THREE.PlaneGeometry(12, 12),
+        new THREE.MeshBasicMaterial({ color: 0xffa640 })
+      );
+      sunPatch.position.set(-12, 8, -14);
+      sunPatch.lookAt(0, 0, 0);
+      envScene.add(sunPatch);
+
+      // Cyan celestial bounce from below
+      const cyanPatch = new THREE.Mesh(
+        new THREE.PlaneGeometry(16, 16),
+        new THREE.MeshBasicMaterial({ color: 0x266b85 })
+      );
+      cyanPatch.position.set(0, -10, 0);
+      cyanPatch.lookAt(0, 0, 0);
+      envScene.add(cyanPatch);
+
+      const rt = pmrem.fromScene(envScene, 0.04);
+      domeGeo.dispose();
+      domeMat.dispose();
+      pmrem.dispose();
+      return rt;
+    } catch {
+      return null;
+    }
   }
 
   applyGraphicsQuality(quality) {
@@ -56,11 +111,19 @@ export class SceneManager {
     } else if (quality === 'medium') {
       this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
       this.renderer.shadowMap.enabled = true;
-      this.scene.fog.density = 0.009;
+      this.scene.fog.density = 0.0096;
     } else {
       this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
       this.renderer.shadowMap.enabled = true;
-      this.scene.fog.density = 0.0085;
+      this.scene.fog.density = 0.0092;
+    }
+  }
+
+  stepDownPixelRatio() {
+    if (!this.renderer) return;
+    const current = this.renderer.getPixelRatio();
+    if (current > 1.1) {
+      this.renderer.setPixelRatio(Math.max(1, current - 0.35));
     }
   }
 
@@ -116,6 +179,7 @@ export class SceneManager {
     this.clearGroup(this.levelGroup);
     this.clearGroup(this.environmentGroup);
     this.clearGroup(this.effectsGroup);
+    this.envRenderTarget?.dispose();
     if (this.renderer) {
       this.renderer.dispose();
       this.renderer.domElement.remove();

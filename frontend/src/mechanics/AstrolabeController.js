@@ -29,14 +29,14 @@ export class AstrolabeStation {
 
   _buildAstrolabeMesh() {
     const stoneBaseMat = new THREE.MeshStandardMaterial({
-      color: 0x15233a,
-      roughness: 0.8,
-      metalness: 0.15,
+      color: 0x0c111b,
+      roughness: 0.78,
+      metalness: 0.18,
     });
     const brassMat = new THREE.MeshStandardMaterial({
-      color: 0xd7b56d,
-      roughness: 0.3,
-      metalness: 0.88,
+      color: 0xa68346,
+      roughness: 0.26,
+      metalness: 0.9,
     });
     this.cyanMat = new THREE.MeshStandardMaterial({
       color: 0x54e6ff,

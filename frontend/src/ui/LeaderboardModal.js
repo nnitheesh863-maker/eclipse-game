@@ -63,12 +63,17 @@ export class LeaderboardModal {
       `;
     };
 
-    this.api
-      .getLeaderboard(1, 15)
-      .then((res) => renderRows(res.items || []))
-      .catch(() => {
-        renderRows([], 'Backend offline — start the backend server to sync live global rankings.');
-      });
+    const refreshLeaderboard = (note = '') => {
+      this.api
+        .getLeaderboard(1, 15)
+        .then((res) => renderRows(res.items || [], note))
+        .catch(() => {
+          renderRows([], 'Backend offline — start the backend server or deploy to Vercel to sync live rankings.');
+        });
+    };
+
+    refreshLeaderboard();
+    const pollTimer = setInterval(() => refreshLeaderboard(), 12000);
 
     if (this.socketService) {
       this._unsub = this.socketService.on('leaderboard:updated', (items) => {
@@ -78,6 +83,7 @@ export class LeaderboardModal {
 
     overlay.addEventListener('click', (e) => {
       if (e.target === overlay || e.target.closest('[data-action="close"]')) {
+        clearInterval(pollTimer);
         this._unsub?.();
         this.onClose();
       }

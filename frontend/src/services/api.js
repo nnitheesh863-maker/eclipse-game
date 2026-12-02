@@ -1,6 +1,7 @@
 import { STORAGE_KEYS } from '../utils/Constants.js';
 
-const BASE_URL = (import.meta.env?.VITE_API_URL || 'http://localhost:4000/api').replace(/\/$/, '');
+const DEFAULT_API_BASE = import.meta.env?.PROD ? '/api' : 'http://localhost:4000/api';
+const BASE_URL = (import.meta.env?.VITE_API_URL || DEFAULT_API_BASE).replace(/\/$/, '');
 
 class ApiClient {
   getToken() {

@@ -19,32 +19,33 @@ export class Observatory {
     const stoneTex = createCarvedStoneTextures();
     stoneTex.map.repeat.set(6, 3);
     stoneTex.bumpMap.repeat.set(6, 3);
+    stoneTex.roughnessMap.repeat.set(6, 3);
     const brassTex = createBrassTexture();
     brassTex.repeat.set(8, 1);
 
     const stoneMat = new THREE.MeshStandardMaterial({
       map: stoneTex.map,
       bumpMap: stoneTex.bumpMap,
-      bumpScale: 0.04,
-      roughness: 0.85,
-      metalness: 0.1,
+      bumpScale: 0.045,
+      roughnessMap: stoneTex.roughnessMap,
+      roughness: 0.8,
+      metalness: 0.16,
     });
 
     const brassMat = new THREE.MeshStandardMaterial({
       map: brassTex,
-      color: 0xd7b56d,
-      roughness: 0.34,
-      metalness: 0.82,
+      color: 0xa68346,
+      roughness: 0.3,
+      metalness: 0.88,
     });
 
     const glowMat = new THREE.MeshStandardMaterial({
       color: 0x54e6ff,
       emissive: 0x54e6ff,
-      emissiveIntensity: 1.4,
+      emissiveIntensity: 1.5,
       roughness: 0.2,
     });
 
-    // Outer monumental ring colonnade surrounding the play arena
     const colCount = 16;
     const colonnadeRadius = 38;
     for (let i = 0; i < colCount; i++) {
@@ -61,7 +62,6 @@ export class Observatory {
       cap.position.set(x, 11.2, z);
       this.group.add(cap);
 
-      // Arched dome ribs rising toward zenith
       const rib = new THREE.Mesh(
         new THREE.TorusGeometry(colonnadeRadius, 0.32, 8, 28, Math.PI * 0.42),
         brassMat
@@ -71,7 +71,6 @@ export class Observatory {
       this.group.add(rib);
     }
 
-    // Horizon ring cornice
     const outerRing = new THREE.Mesh(
       new THREE.TorusGeometry(colonnadeRadius, 0.72, 12, 64),
       brassMat
@@ -88,7 +87,6 @@ export class Observatory {
     lowerRing.position.y = -6.5;
     this.group.add(lowerRing);
 
-    // Zenith dome shutters (open cinematically in Level 5 victory)
     for (let i = 0; i < 6; i++) {
       const angle = (i / 6) * Math.PI * 2;
       const pivot = new THREE.Group();
@@ -98,9 +96,9 @@ export class Observatory {
       const leaf = new THREE.Mesh(
         new THREE.CylinderGeometry(14, 14, 0.4, 8, 1, false, -0.5, 1.0),
         new THREE.MeshStandardMaterial({
-          color: 0x0d1f38,
-          roughness: 0.6,
-          metalness: 0.45,
+          color: 0x070c17,
+          roughness: 0.55,
+          metalness: 0.58,
           side: THREE.DoubleSide,
         })
       );
@@ -113,9 +111,9 @@ export class Observatory {
 
   _buildPlanetaryOrrery() {
     const brassMat = new THREE.MeshStandardMaterial({
-      color: 0xd7b56d,
+      color: 0xa68346,
       roughness: 0.28,
-      metalness: 0.88,
+      metalness: 0.9,
     });
 
     const ringSpecs = [
@@ -139,8 +137,8 @@ export class Observatory {
         new THREE.MeshStandardMaterial({
           color: spec.planetColor,
           emissive: spec.planetColor,
-          emissiveIntensity: 0.65,
-          roughness: 0.3,
+          emissiveIntensity: 0.85,
+          roughness: 0.25,
         })
       );
       planet.position.set(spec.radius, 0, 0);

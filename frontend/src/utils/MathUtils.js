@@ -1,4 +1,4 @@
-import { normalizeAngle, angularDifference } from '../../../shared/gameConstants.js';
+import { normalizeAngle, angularDifference } from '../shared/gameConstants.js';
 
 export { normalizeAngle, angularDifference };
 

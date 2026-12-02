@@ -1,4 +1,4 @@
-import { ACHIEVEMENTS, LEVEL_METADATA, computeLevelScore } from '../../../shared/gameConstants.js';
+import { ACHIEVEMENTS, LEVEL_METADATA, computeLevelScore } from '../shared/gameConstants.js';
 import { saveProgressSchema, startSessionSchema, completeSessionSchema } from '../validators/schemas.js';
 import { dataStore } from '../services/dataStore.js';
 import { NotFoundError } from '../utils/errors.js';

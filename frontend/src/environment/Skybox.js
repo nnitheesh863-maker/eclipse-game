@@ -11,7 +11,7 @@ export class Skybox {
     this.time = 0;
 
     this._buildSkyDome();
-    this._buildInstancedStars(650);
+    this._buildInstancedStars(800);
     this._buildMountains();
     this._buildCloudSea();
   }
@@ -22,9 +22,9 @@ export class Skybox {
       side: THREE.BackSide,
       depthWrite: false,
       uniforms: {
-        uTopColor: { value: new THREE.Color('#040c18') },
-        uMidColor: { value: new THREE.Color('#102d50') },
-        uHorizonColor: { value: new THREE.Color('#271d4d') },
+        uTopColor: { value: new THREE.Color('#02040a') },
+        uMidColor: { value: new THREE.Color('#071022') },
+        uHorizonColor: { value: new THREE.Color('#170e2e') },
         uDawnProgress: { value: 0.0 },
       },
       vertexShader: `
@@ -43,8 +43,8 @@ export class Skybox {
         varying vec3 vWorldPos;
         void main() {
           float h = normalize(vWorldPos).y;
-          vec3 horizonDawn = mix(uHorizonColor, vec3(0.95, 0.56, 0.28), uDawnProgress * 0.85);
-          vec3 midDawn = mix(uMidColor, vec3(0.28, 0.25, 0.52), uDawnProgress * 0.65);
+          vec3 horizonDawn = mix(uHorizonColor, vec3(0.88, 0.44, 0.18), uDawnProgress * 0.78);
+          vec3 midDawn = mix(uMidColor, vec3(0.18, 0.14, 0.36), uDawnProgress * 0.6);
           vec3 col = mix(horizonDawn, midDawn, smoothstep(-0.08, 0.35, h));
           col = mix(col, uTopColor, smoothstep(0.28, 0.9, h));
           gl_FragColor = vec4(col, 1.0);
@@ -58,25 +58,25 @@ export class Skybox {
   }
 
   _buildInstancedStars(count) {
-    const geo = new THREE.OctahedronGeometry(0.32, 0);
+    const geo = new THREE.OctahedronGeometry(0.28, 0);
     const mat = new THREE.MeshBasicMaterial({ color: 0xf3f6ff });
     const mesh = new THREE.InstancedMesh(geo, mat, count);
 
     const dummy = new THREE.Object3D();
     const color = new THREE.Color();
-    const palette = [0xf3f6ff, 0x54e6ff, 0xffd699, 0xb6a4ff];
+    const palette = [0xf3f6ff, 0x72ecff, 0xffd28a, 0xb8a0ff];
 
     for (let i = 0; i < count; i++) {
       const theta = Math.random() * Math.PI * 2;
-      const phi = Math.acos(Math.random() * 0.88 + 0.08); // Upper hemisphere
-      const r = 175 + Math.random() * 35;
+      const phi = Math.acos(Math.random() * 0.9 + 0.06);
+      const r = 175 + Math.random() * 38;
 
       dummy.position.set(
         r * Math.sin(phi) * Math.cos(theta),
         r * Math.cos(phi),
         r * Math.sin(phi) * Math.sin(theta)
       );
-      const scale = 0.5 + Math.random() * 1.45;
+      const scale = 0.4 + Math.random() * 1.45;
       dummy.scale.setScalar(scale);
       dummy.updateMatrix();
       mesh.setMatrixAt(i, dummy.matrix);
@@ -94,7 +94,7 @@ export class Skybox {
   _buildMountains() {
     const mountainGroup = new THREE.Group();
     const mat = new THREE.MeshStandardMaterial({
-      color: 0x091629,
+      color: 0x050a14,
       roughness: 0.95,
       metalness: 0.05,
     });
@@ -103,7 +103,7 @@ export class Skybox {
     for (let i = 0; i < peakCount; i++) {
       const angle = (i / peakCount) * Math.PI * 2;
       const dist = 128 + (i % 3) * 14;
-      const height = 28 + ((i * 19) % 24);
+      const height = 30 + ((i * 19) % 24);
       const radius = 18 + ((i * 7) % 12);
       const cone = new THREE.Mesh(new THREE.ConeGeometry(radius, height, 6), mat);
       cone.position.set(Math.cos(angle) * dist, -26 + height * 0.4, Math.sin(angle) * dist);
@@ -119,9 +119,9 @@ export class Skybox {
       map: tex,
       transparent: true,
       depthWrite: false,
-      opacity: 0.52,
+      opacity: 0.48,
     });
-    const planeGeo = new THREE.PlaneGeometry(38, 38);
+    const planeGeo = new THREE.PlaneGeometry(40, 40);
 
     for (let i = 0; i < 28; i++) {
       const angle = (i / 28) * Math.PI * 2;

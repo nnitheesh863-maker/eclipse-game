@@ -1,7 +1,7 @@
 import { io } from 'socket.io-client';
 import { api } from './api.js';
 
-const SOCKET_URL = import.meta.env?.VITE_SOCKET_URL || 'http://localhost:4000';
+const SOCKET_URL = import.meta.env?.VITE_SOCKET_URL || (import.meta.env?.PROD ? '' : 'http://localhost:4000');
 
 class SocketService {
   constructor() {
@@ -10,6 +10,12 @@ class SocketService {
   }
 
   connect() {
+    // On Vercel serverless production without an external/Fluid Socket.IO endpoint,
+    // skip opening a persistent WebSocket loop so REST + polling work with zero console errors.
+    if (!SOCKET_URL) {
+      return null;
+    }
+
     if (this.socket) {
       this.socket.auth = { token: api.getToken() };
       if (!this.socket.connected) this.socket.connect();
@@ -21,7 +27,7 @@ class SocketService {
       reconnection: true,
       reconnectionAttempts: 8,
       reconnectionDelay: 1200,
-      transports: ['websocket', 'polling'],
+      transports: ['polling', 'websocket'],
       auth: {
         token: api.getToken(),
       },

@@ -1,5 +1,4 @@
 import * as THREE from 'three';
-import { PALETTE } from '../utils/Constants.js';
 import { degToRad } from '../utils/MathUtils.js';
 
 export class CelestialBodies {
@@ -13,51 +12,62 @@ export class CelestialBodies {
   }
 
   _buildSunAndMoon() {
-    // Solar body positioned high in the sky
     this.solarAnchor = new THREE.Group();
     this.solarAnchor.position.set(0, 56, -88);
     this.group.add(this.solarAnchor);
 
     const sunMat = new THREE.MeshBasicMaterial({ color: 0xffb547 });
-    this.sunMesh = new THREE.Mesh(new THREE.SphereGeometry(6.5, 24, 24), sunMat);
+    this.sunMesh = new THREE.Mesh(new THREE.SphereGeometry(6.5, 28, 28), sunMat);
     this.solarAnchor.add(this.sunMesh);
 
-    const coronaMat = new THREE.MeshBasicMaterial({
-      color: 0xffd27d,
+    // Realistic glowing solar corona shader disc
+    const coronaGeo = new THREE.PlaneGeometry(34, 34);
+    const coronaShader = new THREE.ShaderMaterial({
       transparent: true,
-      opacity: 0.28,
-      side: THREE.DoubleSide,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+      uniforms: {
+        uTime: { value: 0 },
+        uTotality: { value: 0.35 },
+      },
+      vertexShader: `
+        varying vec2 vUv;
+        void main() {
+          vUv = uv * 2.0 - 1.0;
+          gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+        }
+      `,
+      fragmentShader: `
+        uniform float uTime;
+        uniform float uTotality;
+        varying vec2 vUv;
+        void main() {
+          float r = length(vUv);
+          float angle = atan(vUv.y, vUv.x);
+          float rays = 0.85 + 0.15 * sin(angle * 12.0 + uTime * 1.4) * cos(angle * 7.0 - uTime * 0.9);
+          float glow = exp(-max(0.0, r - 0.32) * 4.2) * smoothstep(1.0, 0.36, r);
+          vec3 amber = vec3(1.0, 0.68, 0.25);
+          vec3 violet = vec3(0.58, 0.45, 0.96);
+          vec3 col = mix(amber, violet, clamp((uTotality - 0.45) * 1.4, 0.0, 0.7));
+          gl_FragColor = vec4(col * rays, glow * (0.65 + uTotality * 0.45));
+        }
+      `,
     });
-    this.coronaRing = new THREE.Mesh(new THREE.RingGeometry(6.7, 10.6, 48), coronaMat);
-    this.solarAnchor.add(this.coronaRing);
+    this.coronaQuad = new THREE.Mesh(coronaGeo, coronaShader);
+    this.solarAnchor.add(this.coronaQuad);
 
-    // Lunar occultation body — slides across the sun based on eclipse totality
     const moonMat = new THREE.MeshStandardMaterial({
-      color: 0x0c1322,
-      roughness: 0.85,
-      metalness: 0.1,
-      emissive: 0x1a1433,
-      emissiveIntensity: 0.4,
+      color: 0x05070e,
+      roughness: 0.9,
+      metalness: 0.08,
+      emissive: 0x110c24,
+      emissiveIntensity: 0.35,
     });
-    this.moonMesh = new THREE.Mesh(new THREE.SphereGeometry(6.65, 24, 24), moonMat);
+    this.moonMesh = new THREE.Mesh(new THREE.SphereGeometry(6.68, 28, 28), moonMat);
     this.moonMesh.position.set(-8.5, 0, 2.2);
     this.solarAnchor.add(this.moonMesh);
-
-    // Purple diamond-ring aura during high totality
-    const eclipseHaloMat = new THREE.MeshBasicMaterial({
-      color: PALETTE.penumbraPurple,
-      transparent: true,
-      opacity: 0.0,
-      side: THREE.DoubleSide,
-    });
-    this.eclipseHalo = new THREE.Mesh(new THREE.RingGeometry(6.8, 12.2, 48), eclipseHaloMat);
-    this.solarAnchor.add(this.eclipseHalo);
   }
 
-  /**
-   * Places level-specific celestial reference stars in the sky dome
-   * at exact azimuth & elevation coordinates so triangulation calculations match 3D space.
-   */
   setReferenceStars(stars = []) {
     for (const entry of this.referenceStarMeshes) {
       this.group.remove(entry.group);
@@ -82,16 +92,16 @@ export class CelestialBodies {
       const coreMat = new THREE.MeshBasicMaterial({
         color: star.identified ? 0x35d6b4 : 0x54e6ff,
       });
-      const core = new THREE.Mesh(new THREE.OctahedronGeometry(1.45, 0), coreMat);
+      const core = new THREE.Mesh(new THREE.OctahedronGeometry(1.5, 0), coreMat);
       starGroup.add(core);
 
       const haloMat = new THREE.MeshBasicMaterial({
         color: star.identified ? 0x35d6b4 : 0xf3f6ff,
         transparent: true,
-        opacity: 0.45,
+        opacity: 0.55,
         side: THREE.DoubleSide,
       });
-      const halo = new THREE.Mesh(new THREE.RingGeometry(2.1, 2.65, 24), haloMat);
+      const halo = new THREE.Mesh(new THREE.RingGeometry(2.1, 2.7, 24), haloMat);
       starGroup.add(halo);
 
       this.group.add(starGroup);
@@ -111,7 +121,7 @@ export class CelestialBodies {
     if (!entry) return;
     entry.core.material.color.setHex(0x35d6b4);
     entry.halo.material.color.setHex(0x35d6b4);
-    entry.halo.material.opacity = 0.8;
+    entry.halo.material.opacity = 0.85;
   }
 
   getReferenceStarMeshes() {
@@ -120,16 +130,17 @@ export class CelestialBodies {
 
   update(dt, camera, totality = 0.35) {
     this.time += dt;
-    // Slide moon towards solar center as totality increases (0..1)
     const offset = (1 - totality) * 11.5;
     this.moonMesh.position.x = -offset;
     this.moonMesh.position.y = offset * 0.14;
 
-    this.eclipseHalo.material.opacity = Math.max(0, (totality - 0.55) * 1.45);
-    this.coronaRing.scale.setScalar(1 + Math.sin(this.time * 2.2) * 0.03);
+    if (this.coronaQuad?.material?.uniforms) {
+      this.coronaQuad.material.uniforms.uTime.value = this.time;
+      this.coronaQuad.material.uniforms.uTotality.value = totality;
+    }
+
     if (camera) {
-      this.coronaRing.lookAt(camera.position);
-      this.eclipseHalo.lookAt(camera.position);
+      this.coronaQuad.lookAt(camera.position);
     }
 
     for (const entry of this.referenceStarMeshes) {

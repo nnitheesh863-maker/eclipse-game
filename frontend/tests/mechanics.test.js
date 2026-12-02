@@ -7,7 +7,7 @@ import {
   angularDifference,
   computeLevelScore,
   LEVEL_METADATA,
-} from '../../shared/gameConstants.js';
+} from '../src/shared/gameConstants.js';
 import { computeAlignmentMetrics, shortestAngleDelta } from '../src/utils/MathUtils.js';
 import { StarTriangulation } from '../src/mechanics/StarTriangulation.js';
 import { CollapsingTiles } from '../src/mechanics/CollapsingTiles.js';

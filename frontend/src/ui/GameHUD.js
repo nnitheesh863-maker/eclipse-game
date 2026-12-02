@@ -40,6 +40,7 @@ export class GameHUD {
             <div class="mono-readout" style="font-weight: 700;" data-ref="attemptsText">4 / 4</div>
           </div>
           <button class="btn btn-cyan hud-scan-btn" data-action="scan-star" title="Scan reference star (F)">Scan Star</button>
+          <button class="btn hud-restart-btn" data-action="restart-level" title="Instant Restart (R)">Restart</button>
           <button class="btn hud-pause-btn" data-action="pause" title="Pause (Esc)">Pause</button>
         </div>
       </header>
@@ -108,6 +109,9 @@ export class GameHUD {
       const btn = e.target.closest('[data-action], [data-adj]');
       if (!btn) return;
       if (btn.dataset.action === 'pause') this.onPause();
+      if (btn.dataset.action === 'restart-level') {
+        this.engine.startLevel(this.engine.state.levelId);
+      }
       if (btn.dataset.action === 'scan-star' || btn.dataset.action === 'touch-scan') {
         this.engine.scanNearestStar();
       }

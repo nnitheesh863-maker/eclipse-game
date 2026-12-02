@@ -6,7 +6,7 @@ import {
   DIFFICULTY_PRESETS,
   LEVEL_METADATA,
   ACHIEVEMENTS,
-} from '../../../shared/gameConstants.js';
+} from '../shared/gameConstants.js';
 
 export {
   GAME_ID,
