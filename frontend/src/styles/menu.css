@@ -264,3 +264,66 @@
   font-weight: 700;
   color: var(--starlight);
 }
+
+.guide-panel {
+  width: min(580px, 95vw);
+}
+
+.guide-visual-frame {
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid rgba(215, 181, 109, 0.35);
+  background: #060b16;
+}
+
+.guide-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.guide-summary {
+  margin: 14px 0 10px;
+  line-height: 1.55;
+  color: rgba(243, 246, 255, 0.9);
+  font-size: 0.94rem;
+}
+
+.guide-controls-pill {
+  padding: 9px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--border-cyan);
+  background: rgba(16, 45, 80, 0.55);
+  color: var(--celestial-cyan);
+  font-size: 0.82rem;
+  text-align: center;
+}
+
+.guide-dots {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin: 14px 0;
+}
+
+.guide-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: rgba(243, 246, 255, 0.22);
+}
+
+.guide-dot.is-active {
+  width: 24px;
+  background: var(--warm-gold);
+}
+
+.guide-footer {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.guide-footer .btn {
+  flex: 1;
+}

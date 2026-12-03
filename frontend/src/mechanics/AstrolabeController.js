@@ -71,10 +71,25 @@ export class AstrolabeStation {
     outerRing.castShadow = true;
     this.azimuthPivot.add(outerRing);
 
+    const vernierRing = new THREE.Mesh(
+      new THREE.TorusGeometry(1.16, 0.02, 8, 48),
+      this.cyanMat
+    );
+    vernierRing.rotation.x = Math.PI / 2;
+    this.azimuthPivot.add(vernierRing);
+    this.vernierRing = vernierRing;
+
     const pointerNeedle = new THREE.Mesh(new THREE.ConeGeometry(0.08, 0.45, 8), this.cyanMat);
     pointerNeedle.rotation.x = -Math.PI / 2;
     pointerNeedle.position.set(0, 0, -1.25);
     this.azimuthPivot.add(pointerNeedle);
+
+    // Dual optical sapphire lens nodes along gimbal axis
+    for (const side of [-1, 1]) {
+      const lens = new THREE.Mesh(new THREE.OctahedronGeometry(0.09, 0), this.cyanMat);
+      lens.position.set(side * 1.05, 0, 0);
+      this.azimuthPivot.add(lens);
+    }
 
     // Elevation gimbal pivot (rotates around X inside azimuth frame)
     this.elevationPivot = new THREE.Group();
@@ -177,6 +192,9 @@ export class AstrolabeStation {
     }
 
     this.coreOrb.rotation.y += dt * (this.aligned ? 2.4 : 0.8);
+    if (this.vernierRing) {
+      this.vernierRing.rotation.z += dt * (this.aligned ? 1.4 : 0.45);
+    }
     this.floorHalo.material.opacity = this.aligned
       ? 0.72
       : isActiveStation

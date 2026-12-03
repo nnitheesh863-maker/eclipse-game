@@ -11,6 +11,7 @@ import { LevelSelection } from './ui/LevelSelection.js';
 import { VictoryScreen } from './ui/VictoryScreen.js';
 import { DefeatScreen } from './ui/DefeatScreen.js';
 import { Settings } from './ui/Settings.js';
+import { GuideModal } from './ui/GuideModal.js';
 import { AuthModal } from './ui/AuthModal.js';
 import { LeaderboardModal } from './ui/LeaderboardModal.js';
 import { UIAnimations } from './animations/UIAnimations.js';
@@ -80,10 +81,24 @@ function showMainMenu() {
     engine,
     auth,
     callbacks: {
-      onStartLevel: (id) => launchLevel(id),
+      onStartLevel: (id) => {
+        // Teach visually with graphics first when starting Level 1
+        try {
+          if (id === 1 && !localStorage.getItem('eclipse_astrolabe_seen_guide')) {
+            openVisualGuide(() => {
+              localStorage.setItem('eclipse_astrolabe_seen_guide', '1');
+              launchLevel(1);
+            }, 'Start Level 1');
+            return;
+          }
+        } catch {
+          // Ignore storage failure
+        }
+        launchLevel(id);
+      },
       onOpenLevels: () => openLevelSelection(),
       onOpenLeaderboard: () => openLeaderboard(),
-      onOpenHowToPlay: () => openSettings('how-to-play'),
+      onOpenHowToPlay: () => openVisualGuide(() => {}, 'Got It'),
       onOpenSettings: () => openSettings('settings'),
       onOpenCredits: () => openSettings('credits'),
       onOpenAuth: () => openAuthModal(),
@@ -109,23 +124,25 @@ function launchLevel(levelId) {
     },
     onShowGuide: () => {
       engine.pauseGame();
-      openSettings('how-to-play', () => engine.resumeGame());
+      openVisualGuide(() => engine.resumeGame(), 'Resume Mission');
     },
   });
   uiRoot.appendChild(activeHud.render());
   engine.startLevel(levelId);
   socketService.emitSessionStatus({ levelId, status: 'active' });
+}
 
-  // First-time guided How-to-Play briefing on Level 1 so players know every step
-  try {
-    if (levelId === 1 && !localStorage.getItem('eclipse_astrolabe_seen_guide')) {
-      localStorage.setItem('eclipse_astrolabe_seen_guide', '1');
-      engine.pauseGame();
-      openSettings('how-to-play', () => engine.resumeGame());
-    }
-  } catch {
-    // Ignore storage issues
-  }
+function openVisualGuide(onDone, buttonLabel = 'Start Game') {
+  clearModal();
+  const guide = new GuideModal({
+    buttonLabel,
+    onComplete: () => {
+      clearModal();
+      onDone?.();
+    },
+  });
+  activeModal = guide.render();
+  uiRoot.appendChild(activeModal);
 }
 
 function openPauseMenu() {

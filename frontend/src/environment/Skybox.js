@@ -22,10 +22,11 @@ export class Skybox {
       side: THREE.BackSide,
       depthWrite: false,
       uniforms: {
-        uTopColor: { value: new THREE.Color('#060c18') },
-        uMidColor: { value: new THREE.Color('#101c36') },
-        uHorizonColor: { value: new THREE.Color('#261a45') },
+        uTopColor: { value: new THREE.Color('#070d1c') },
+        uMidColor: { value: new THREE.Color('#132244') },
+        uHorizonColor: { value: new THREE.Color('#2c1c52') },
         uDawnProgress: { value: 0.0 },
+        uTime: { value: 0.0 },
       },
       vertexShader: `
         varying vec3 vWorldPos;
@@ -40,13 +41,22 @@ export class Skybox {
         uniform vec3 uMidColor;
         uniform vec3 uHorizonColor;
         uniform float uDawnProgress;
+        uniform float uTime;
         varying vec3 vWorldPos;
         void main() {
-          float h = normalize(vWorldPos).y;
-          vec3 horizonDawn = mix(uHorizonColor, vec3(0.92, 0.5, 0.24), uDawnProgress * 0.78);
-          vec3 midDawn = mix(uMidColor, vec3(0.24, 0.2, 0.44), uDawnProgress * 0.6);
+          vec3 dir = normalize(vWorldPos);
+          float h = dir.y;
+          vec3 horizonDawn = mix(uHorizonColor, vec3(0.95, 0.52, 0.25), uDawnProgress * 0.78);
+          vec3 midDawn = mix(uMidColor, vec3(0.28, 0.22, 0.48), uDawnProgress * 0.6);
           vec3 col = mix(horizonDawn, midDawn, smoothstep(-0.08, 0.35, h));
           col = mix(col, uTopColor, smoothstep(0.28, 0.9, h));
+
+          // Iridescent aurora ribbons dancing in the upper night sky
+          float band = sin(dir.x * 5.0 + uTime * 0.28) * cos(dir.z * 4.2 - uTime * 0.22);
+          float auroraMask = smoothstep(0.12, 0.55, h) * smoothstep(0.88, 0.35, h) * smoothstep(0.15, 0.75, band);
+          vec3 auroraCol = mix(vec3(0.21, 0.84, 0.71), vec3(0.57, 0.36, 0.92), 0.5 + 0.5 * sin(dir.x * 3.0 + uTime * 0.2));
+          col += auroraCol * auroraMask * 0.26 * (1.0 - uDawnProgress * 0.6);
+
           gl_FragColor = vec4(col, 1.0);
         }
       `,
@@ -143,6 +153,7 @@ export class Skybox {
     this.time += dt;
     if (this.skyMat) {
       this.skyMat.uniforms.uDawnProgress.value = dawnProgress;
+      this.skyMat.uniforms.uTime.value = this.time;
     }
     if (this.starInstanced) {
       this.starInstanced.rotation.y += dt * 0.004;

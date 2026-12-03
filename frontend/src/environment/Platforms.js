@@ -121,6 +121,14 @@ export class Platforms {
     pedestal.position.y = -height * 0.5 - 1.75;
     group.add(pedestal);
 
+    // Floating crystalline stabilizer core beneath circular decks
+    const core = new THREE.Mesh(
+      new THREE.OctahedronGeometry(0.45, 0),
+      trim === 'cyan' ? this.cyanTrimMat : this.brassTrimMat
+    );
+    core.position.y = -height * 0.5 - 3.65;
+    group.add(core);
+
     this.parentGroup.add(group);
     this.collisionSystem.addCollider({
       shape: 'cylinder',

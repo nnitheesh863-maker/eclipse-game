@@ -149,6 +149,14 @@ export class Player {
     cloakGoldTrim.position.set(0, -0.73, -0.035);
     cloakPivot.add(cloakGoldTrim);
 
+    // Radiant golden astrolabe crest embroidered on the back of the cape
+    const capeCrest = new THREE.Mesh(new THREE.TorusGeometry(0.09, 0.012, 8, 20), antiqueGold);
+    capeCrest.position.set(0, -0.34, -0.062);
+    cloakPivot.add(capeCrest);
+    const capeGem = new THREE.Mesh(new THREE.OctahedronGeometry(0.035, 0), cyanGlowMat);
+    capeGem.position.set(0, -0.34, -0.064);
+    cloakPivot.add(capeGem);
+
     // Utility belt, buckle, scroll tube, and hip compass
     const belt = new THREE.Mesh(new THREE.CylinderGeometry(0.205, 0.215, 0.085, 18), darkLeather);
     belt.position.y = 0.08;

@@ -62,6 +62,19 @@ export class Observatory {
       cap.position.set(x, 11.2, z);
       this.group.add(cap);
 
+      // Luminous crystal prism crown atop every colonnade pillar
+      const crystal = new THREE.Mesh(
+        new THREE.OctahedronGeometry(0.42, 0),
+        new THREE.MeshStandardMaterial({
+          color: i % 2 === 0 ? 0x54e6ff : 0x9274e8,
+          emissive: i % 2 === 0 ? 0x54e6ff : 0x9274e8,
+          emissiveIntensity: 1.4,
+          roughness: 0.2,
+        })
+      );
+      crystal.position.set(x, 12.2, z);
+      this.group.add(crystal);
+
       const rib = new THREE.Mesh(
         new THREE.TorusGeometry(colonnadeRadius, 0.32, 8, 28, Math.PI * 0.42),
         brassMat
@@ -143,6 +156,22 @@ export class Observatory {
       );
       planet.position.set(spec.radius, 0, 0);
       holder.add(planet);
+
+      // Add a tilted planetary ring system to the middle violet planet
+      if (spec.planetColor === 0x9274e8) {
+        const saturnRing = new THREE.Mesh(
+          new THREE.RingGeometry(1.35, 2.05, 32),
+          new THREE.MeshBasicMaterial({
+            color: 0xd7b56d,
+            transparent: true,
+            opacity: 0.72,
+            side: THREE.DoubleSide,
+          })
+        );
+        saturnRing.rotation.x = 1.1;
+        saturnRing.rotation.y = 0.4;
+        planet.add(saturnRing);
+      }
 
       this.planetaryRings.push({ holder, speed: spec.speed });
       this.group.add(holder);
