@@ -11,7 +11,7 @@ export class Skybox {
     this.time = 0;
 
     this._buildSkyDome();
-    this._buildInstancedStars(800);
+    this._buildInstancedStars(850);
     this._buildMountains();
     this._buildCloudSea();
   }
@@ -22,9 +22,9 @@ export class Skybox {
       side: THREE.BackSide,
       depthWrite: false,
       uniforms: {
-        uTopColor: { value: new THREE.Color('#02040a') },
-        uMidColor: { value: new THREE.Color('#071022') },
-        uHorizonColor: { value: new THREE.Color('#170e2e') },
+        uTopColor: { value: new THREE.Color('#060c18') },
+        uMidColor: { value: new THREE.Color('#101c36') },
+        uHorizonColor: { value: new THREE.Color('#261a45') },
         uDawnProgress: { value: 0.0 },
       },
       vertexShader: `
@@ -43,8 +43,8 @@ export class Skybox {
         varying vec3 vWorldPos;
         void main() {
           float h = normalize(vWorldPos).y;
-          vec3 horizonDawn = mix(uHorizonColor, vec3(0.88, 0.44, 0.18), uDawnProgress * 0.78);
-          vec3 midDawn = mix(uMidColor, vec3(0.18, 0.14, 0.36), uDawnProgress * 0.6);
+          vec3 horizonDawn = mix(uHorizonColor, vec3(0.92, 0.5, 0.24), uDawnProgress * 0.78);
+          vec3 midDawn = mix(uMidColor, vec3(0.24, 0.2, 0.44), uDawnProgress * 0.6);
           vec3 col = mix(horizonDawn, midDawn, smoothstep(-0.08, 0.35, h));
           col = mix(col, uTopColor, smoothstep(0.28, 0.9, h));
           gl_FragColor = vec4(col, 1.0);
@@ -58,13 +58,13 @@ export class Skybox {
   }
 
   _buildInstancedStars(count) {
-    const geo = new THREE.OctahedronGeometry(0.28, 0);
+    const geo = new THREE.OctahedronGeometry(0.3, 0);
     const mat = new THREE.MeshBasicMaterial({ color: 0xf3f6ff });
     const mesh = new THREE.InstancedMesh(geo, mat, count);
 
     const dummy = new THREE.Object3D();
     const color = new THREE.Color();
-    const palette = [0xf3f6ff, 0x72ecff, 0xffd28a, 0xb8a0ff];
+    const palette = [0xf3f6ff, 0x72ecff, 0xffd28a, 0xc3b0ff];
 
     for (let i = 0; i < count; i++) {
       const theta = Math.random() * Math.PI * 2;
@@ -76,7 +76,7 @@ export class Skybox {
         r * Math.cos(phi),
         r * Math.sin(phi) * Math.sin(theta)
       );
-      const scale = 0.4 + Math.random() * 1.45;
+      const scale = 0.45 + Math.random() * 1.45;
       dummy.scale.setScalar(scale);
       dummy.updateMatrix();
       mesh.setMatrixAt(i, dummy.matrix);
@@ -94,9 +94,9 @@ export class Skybox {
   _buildMountains() {
     const mountainGroup = new THREE.Group();
     const mat = new THREE.MeshStandardMaterial({
-      color: 0x050a14,
-      roughness: 0.95,
-      metalness: 0.05,
+      color: 0x0c1424,
+      roughness: 0.92,
+      metalness: 0.06,
     });
 
     const peakCount = 24;
@@ -119,7 +119,7 @@ export class Skybox {
       map: tex,
       transparent: true,
       depthWrite: false,
-      opacity: 0.48,
+      opacity: 0.52,
     });
     const planeGeo = new THREE.PlaneGeometry(40, 40);
 

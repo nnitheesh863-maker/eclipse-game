@@ -4,8 +4,8 @@ export class SceneManager {
   constructor(container) {
     this.container = container;
     this.scene = new THREE.Scene();
-    this.scene.background = new THREE.Color(0x040710);
-    this.scene.fog = new THREE.FogExp2(0x050914, 0.0092);
+    this.scene.background = new THREE.Color(0x070d1a);
+    this.scene.fog = new THREE.FogExp2(0x091022, 0.0084);
 
     this.camera = new THREE.PerspectiveCamera(
       58,

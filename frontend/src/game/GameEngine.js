@@ -87,6 +87,7 @@ export class GameEngine {
     this.hudSyncTimer = 0;
     this.countdownTickSecond = -1;
     this.activeSessionId = null;
+    this.bonusScore = 0;
 
     this.applySettings(this.settings);
     this.cameraController.setMode('menu');
@@ -168,6 +169,7 @@ export class GameEngine {
     this.elapsedTime = 0;
     this.hudSyncTimer = 0;
     this.countdownTickSecond = -1;
+    this.bonusScore = 0;
 
     const spawn = new THREE.Vector3(config.spawn.x, config.spawn.y, config.spawn.z);
     this.physics.reset(spawn, 0);
@@ -354,13 +356,14 @@ export class GameEngine {
     const progressSummary = this.astrolabeController.getOverallProgress();
     const completionTime = Math.round(this.elapsedTime * 10) / 10;
     const accuracy = progressSummary.avgAccuracy;
-    const score = computeLevelScore({
+    const baseComputedScore = computeLevelScore({
       levelId: cfg.id,
       difficulty: cfg.effectiveDifficulty,
       remainingSeconds: this.state.dawnRemaining,
       accuracy,
       falls: this.state.falls,
     });
+    const score = baseComputedScore + (this.bonusScore || 0);
     const starsEarned = accuracy >= 90 && this.state.falls === 0 ? 3 : accuracy >= 75 ? 2 : 1;
 
     // Persist locally
@@ -582,6 +585,24 @@ export class GameEngine {
       this.collapsingTiles.onPlayerContact(motion.stoodOnCollider);
     }
     this.collapsingTiles.update(dt);
+
+    // Starlight Shard collectible check
+    const collectedShards = this.levelManager.checkShardCollection(this.physics.position);
+    for (const shard of collectedShards) {
+      this.bonusScore += 250;
+      this.audio.playStarScan();
+      this.particleEffects.spawnBurst(shard.position, {
+        count: 20,
+        color: 0xd7b56d,
+        speed: 4.5,
+        gravity: 3,
+      });
+      this.state.emit('toast', {
+        title: `Collected ${shard.label}`,
+        detail: '+250 Bonus Score',
+        tone: 'cyan',
+      });
+    }
 
     // Creeping penumbra check
     const penumbraState = this.eclipseController.update(dt, this.physics.position);

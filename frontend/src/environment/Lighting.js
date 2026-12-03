@@ -5,18 +5,17 @@ export class Lighting {
     this.group = new THREE.Group();
     parentGroup.add(this.group);
 
-    // Rich dark cosmic ambient contrast (cool upper sky, deep obsidian ground bounce)
-    this.hemiLight = new THREE.HemisphereLight(0x5278b8, 0x050811, 0.72);
+    // Balanced lite-dark cosmic hemisphere illumination for readable shadows & metallic sheen
+    this.hemiLight = new THREE.HemisphereLight(0x7ca8eb, 0x0d1424, 0.92);
     this.group.add(this.hemiLight);
 
-    // Primary moonlight casting crisp soft shadows across dark stone balconies
-    this.keyLight = new THREE.DirectionalLight(0xcbe0ff, 2.05);
+    this.keyLight = new THREE.DirectionalLight(0xdcebff, 2.05);
     this.keyLight.position.set(20, 38, 16);
     this.keyLight.castShadow = true;
     this.keyLight.shadow.mapSize.set(2048, 2048);
     this.keyLight.shadow.camera.near = 4;
     this.keyLight.shadow.camera.far = 115;
-    const bound = 34;
+    const bound = 36;
     this.keyLight.shadow.camera.left = -bound;
     this.keyLight.shadow.camera.right = bound;
     this.keyLight.shadow.camera.top = bound;
@@ -25,16 +24,20 @@ export class Lighting {
     this.keyLight.shadow.normalBias = 0.02;
     this.group.add(this.keyLight);
 
-    // Warm solar-eclipse amber rim light cutting silhouettes out of the dark stone
-    this.solarRimLight = new THREE.DirectionalLight(0xffa438, 1.25);
+    // Warm solar-eclipse amber rim light
+    this.solarRimLight = new THREE.DirectionalLight(0xffb259, 1.3);
     this.solarRimLight.position.set(-22, 16, -42);
     this.group.add(this.solarRimLight);
 
-    // Dual layered volumetric-style light shafts descending from the dome aperture
+    // Subtle cool cyan fill from sky horizon so dark character fabric retains crisp folds
+    this.coolFillLight = new THREE.DirectionalLight(0x54e6ff, 0.35);
+    this.coolFillLight.position.set(16, 10, 26);
+    this.group.add(this.coolFillLight);
+
     const shaftMat = new THREE.MeshBasicMaterial({
-      color: 0x5c36a4,
+      color: 0x6a43b8,
       transparent: true,
-      opacity: 0.045,
+      opacity: 0.05,
       side: THREE.DoubleSide,
       depthWrite: false,
       blending: THREE.AdditiveBlending,
@@ -46,7 +49,7 @@ export class Lighting {
     const innerShaftMat = new THREE.MeshBasicMaterial({
       color: 0x54e6ff,
       transparent: true,
-      opacity: 0.025,
+      opacity: 0.028,
       side: THREE.DoubleSide,
       depthWrite: false,
       blending: THREE.AdditiveBlending,
@@ -68,9 +71,9 @@ export class Lighting {
   }
 
   update(dawnProgress = 0, totality = 0) {
-    this.solarRimLight.intensity = 1.1 + dawnProgress * 1.8;
-    this.hemiLight.intensity = 0.68 + dawnProgress * 0.35 - totality * 0.16;
-    this.lightShaft.material.color.setHex(dawnProgress > 0.75 ? 0xffb547 : 0x5c36a4);
-    this.lightShaft.material.opacity = 0.038 + totality * 0.048;
+    this.solarRimLight.intensity = 1.15 + dawnProgress * 1.75;
+    this.hemiLight.intensity = 0.88 + dawnProgress * 0.35 - totality * 0.14;
+    this.lightShaft.material.color.setHex(dawnProgress > 0.75 ? 0xffb547 : 0x6a43b8);
+    this.lightShaft.material.opacity = 0.042 + totality * 0.048;
   }
 }

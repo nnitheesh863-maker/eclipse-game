@@ -138,4 +138,12 @@ test('All five levels are distinct, complete, and produce valid scores', () => {
     });
     assert.ok(score > 1000);
   }
+
+  const lvl1 = getLevelConfig(1);
+  assert.ok(lvl1.spyglasses?.length >= 3);
+  assert.ok(lvl1.shards?.length >= 4);
+  assert.ok(lvl1.braziers?.length >= 6);
+  assert.ok(lvl1.arches?.length >= 2);
+  assert.ok(lvl1.compassRose);
+  assert.ok(lvl1.conduit);
 });

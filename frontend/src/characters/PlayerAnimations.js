@@ -171,5 +171,18 @@ export class PlayerAnimations {
     j.rightShoulder.rotation.z += (rShoulderZ - j.rightShoulder.rotation.z) * blend;
     j.leftElbow.rotation.x += (lElbowX - j.leftElbow.rotation.x) * blend;
     j.rightElbow.rotation.x += (rElbowX - j.rightElbow.rotation.x) * blend;
+
+    // Flowing capelet animation responsive to movement speed & air state
+    if (j.cloak) {
+      const targetCloakPitch =
+        !motion.grounded
+          ? 0.62 + Math.sin(this.time * 10) * 0.08
+          : this.state === 'run'
+            ? 0.48 + Math.sin(this.time * 12) * 0.09
+            : this.state === 'walk'
+              ? 0.24 + Math.sin(this.time * 7) * 0.05
+              : 0.08 + Math.sin(this.time * 2) * 0.03;
+      j.cloak.rotation.x += (targetCloakPitch - j.cloak.rotation.x) * blend;
+    }
   }
 }
