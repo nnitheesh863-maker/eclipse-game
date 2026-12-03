@@ -65,5 +65,23 @@ export const level2Data = {
     { startX: -12, endX: -8, startZ: -1, endZ: 5, y: 0.45, radius: 2.7, speed: 0.55, phase: 0 },
     { startX: 8, endX: 12, startZ: 5, endZ: -1, y: 0.45, radius: 2.7, speed: 0.55, phase: 1.5 },
   ],
+  compassRose: { x: 0, y: 0.47, z: 16.5, radius: 3.4 },
+  braziers: [
+    { x: -2.4, y: 0.45, z: 19.5, color: 0x54e6ff },
+    { x: 2.4, y: 0.45, z: 19.5, color: 0x54e6ff },
+    { x: -13.5, y: 0.85, z: 2.0, color: 0x9274e8 },
+    { x: 13.5, y: 0.85, z: 2.0, color: 0x9274e8 },
+    { x: -2.8, y: 1.25, z: -12.6, color: 0x35d6b4 },
+    { x: 2.8, y: 1.25, z: -12.6, color: 0x35d6b4 },
+  ],
+  arches: [
+    { x: 0, y: 0.4, z: 10.8, width: 3.6, height: 4.0, rotationY: 0 },
+  ],
+  shards: [
+    { id: 'l2-s1', x: 0, y: 1.45, z: 8.5, label: 'Lunar Bridge Shard' },
+    { id: 'l2-s2', x: -10.5, y: 1.85, z: 4.4, label: 'West Wing Shard' },
+    { id: 'l2-s3', x: 10.5, y: 1.85, z: 4.4, label: 'East Wing Shard' },
+  ],
+  conduit: { from: { x: 0, y: 0.9, z: 8.5 }, to: { x: 0, y: 1.3, z: -10.5 } },
   beacon: { x: 0, y: 1.25, z: -10.5, label: 'Lunar Shadow Mechanism' },
 };

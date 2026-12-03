@@ -100,6 +100,23 @@ export class Observatory {
     lowerRing.position.y = -6.5;
     this.group.add(lowerRing);
 
+    // Outer rotating Ecliptic Zodiac Ring with golden degree nodes
+    this.zodiacRing = new THREE.Group();
+    this.zodiacRing.position.y = 14.5;
+    const zTrack = new THREE.Mesh(
+      new THREE.TorusGeometry(colonnadeRadius + 4.5, 0.22, 8, 72),
+      brassMat
+    );
+    zTrack.rotation.x = Math.PI / 2;
+    this.zodiacRing.add(zTrack);
+    for (let i = 0; i < 12; i++) {
+      const a = (i / 12) * Math.PI * 2;
+      const node = new THREE.Mesh(new THREE.OctahedronGeometry(0.46, 0), glowMat);
+      node.position.set(Math.cos(a) * (colonnadeRadius + 4.5), 0, Math.sin(a) * (colonnadeRadius + 4.5));
+      this.zodiacRing.add(node);
+    }
+    this.group.add(this.zodiacRing);
+
     for (let i = 0; i < 6; i++) {
       const angle = (i / 6) * Math.PI * 2;
       const pivot = new THREE.Group();
@@ -183,6 +200,9 @@ export class Observatory {
   }
 
   update(dt, networkBoost = 1) {
+    if (this.zodiacRing) {
+      this.zodiacRing.rotation.y += dt * 0.035 * networkBoost;
+    }
     for (const r of this.planetaryRings) {
       r.holder.rotation.y += dt * r.speed * networkBoost;
     }

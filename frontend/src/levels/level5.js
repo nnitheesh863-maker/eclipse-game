@@ -86,5 +86,23 @@ export const level5Data = {
     { startX: -4, endX: 4, startZ: -3, endZ: -3, y: 3.45, radius: 3.0, speed: 1.28, phase: 1.8 },
     { startX: -3, endX: 3, startZ: -15, endZ: -21, y: 4.85, radius: 2.6, speed: 1.1, phase: 2.6 },
   ],
+  compassRose: { x: 0, y: 5.27, z: -18, radius: 3.4 },
+  braziers: [
+    { x: -2.4, y: 0.45, z: 24.5, color: 0xffb547 },
+    { x: 2.4, y: 0.45, z: 24.5, color: 0xffb547 },
+    { x: -15.4, y: 1.85, z: 9, color: 0x54e6ff },
+    { x: 15.4, y: 2.85, z: 9, color: 0x9274e8 },
+    { x: -3.4, y: 5.25, z: -20.8, color: 0x35d6b4 },
+    { x: 3.4, y: 5.25, z: -20.8, color: 0x35d6b4 },
+  ],
+  arches: [
+    { x: 0, y: 4.8, z: -14.2, width: 3.8, height: 4.2, rotationY: 0 },
+  ],
+  shards: [
+    { id: 'l5-s1', x: -13, y: 2.85, z: 11.4, label: 'Solar Crown Shard' },
+    { id: 'l5-s2', x: 13, y: 3.85, z: 11.4, label: 'Lunar Eclipse Shard' },
+    { id: 'l5-s3', x: 0, y: 4.85, z: -5.4, label: 'Totality Core Shard' },
+  ],
+  conduit: { from: { x: 0, y: 3.9, z: -3 }, to: { x: 0, y: 5.3, z: -18 } },
   beacon: { x: 0, y: 5.25, z: -18, label: 'Apex Totality Altar' },
 };

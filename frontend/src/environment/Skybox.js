@@ -7,11 +7,13 @@ export class Skybox {
     parentGroup.add(this.group);
 
     this.cloudSprites = [];
+    this.meteors = [];
     this.starInstanced = null;
     this.time = 0;
 
     this._buildSkyDome();
     this._buildInstancedStars(850);
+    this._buildMeteors(5);
     this._buildMountains();
     this._buildCloudSea();
   }
@@ -101,6 +103,31 @@ export class Skybox {
     this.group.add(mesh);
   }
 
+  _buildMeteors(count) {
+    const geo = new THREE.CylinderGeometry(0.02, 0.16, 8.5, 6);
+    geo.rotateZ(Math.PI / 2);
+    for (let i = 0; i < count; i++) {
+      const mat = new THREE.MeshBasicMaterial({
+        color: i % 2 === 0 ? 0x54e6ff : 0xffd28a,
+        transparent: true,
+        opacity: 0,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false,
+      });
+      const mesh = new THREE.Mesh(geo, mat);
+      mesh.visible = false;
+      this.group.add(mesh);
+      this.meteors.push({
+        mesh,
+        timer: i * 2.2,
+        cooldown: 4.5 + i * 1.4,
+        active: false,
+        life: 0,
+        velocity: new THREE.Vector3(),
+      });
+    }
+  }
+
   _buildMountains() {
     const mountainGroup = new THREE.Group();
     const mat = new THREE.MeshStandardMaterial({
@@ -162,6 +189,41 @@ export class Skybox {
       cloud.userData.angle += dt * cloud.userData.speed;
       cloud.position.x = Math.cos(cloud.userData.angle) * cloud.userData.dist;
       cloud.position.z = Math.sin(cloud.userData.angle) * cloud.userData.dist;
+    }
+
+    // Periodic shooting stars arcing across the night dome
+    for (const m of this.meteors) {
+      if (!m.active) {
+        m.timer += dt;
+        if (m.timer >= m.cooldown) {
+          m.timer = 0;
+          m.active = true;
+          m.life = 0;
+          const angle = Math.random() * Math.PI * 2;
+          const radius = 140;
+          m.mesh.position.set(
+            Math.cos(angle) * radius,
+            58 + Math.random() * 48,
+            Math.sin(angle) * radius
+          );
+          m.velocity.set(
+            -Math.sin(angle) * 58 + (Math.random() - 0.5) * 18,
+            -18 - Math.random() * 14,
+            Math.cos(angle) * 58 + (Math.random() - 0.5) * 18
+          );
+          m.mesh.lookAt(m.mesh.position.clone().add(m.velocity));
+          m.mesh.rotateY(Math.PI / 2);
+          m.mesh.visible = true;
+        }
+      } else {
+        m.life += dt;
+        m.mesh.position.addScaledVector(m.velocity, dt);
+        m.mesh.material.opacity = Math.sin(Math.min(1, m.life / 1.15) * Math.PI) * 0.85;
+        if (m.life >= 1.15) {
+          m.active = false;
+          m.mesh.visible = false;
+        }
+      }
     }
   }
 }

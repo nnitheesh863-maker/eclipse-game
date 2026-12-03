@@ -70,5 +70,23 @@ export const level3Data = {
     { startX: -12, endX: -12, startZ: -5.5, endZ: 1.5, y: 1.45, radius: 2.5, speed: 0.78, phase: 1.0 },
     { startX: 12, endX: 12, startZ: 1.5, endZ: -5.5, y: 1.45, radius: 2.5, speed: 0.78, phase: 2.2 },
   ],
+  compassRose: { x: 0, y: 1.27, z: 6.5, radius: 2.8 },
+  braziers: [
+    { x: -2.6, y: 1.2, z: 8.8, color: 0xffb547 },
+    { x: 2.6, y: 1.2, z: 8.8, color: 0xffb547 },
+    { x: -14.8, y: 1.85, z: -2.0, color: 0x54e6ff },
+    { x: 14.8, y: 1.85, z: -2.0, color: 0x54e6ff },
+    { x: -3.2, y: 2.65, z: -16.0, color: 0x35d6b4 },
+    { x: 3.2, y: 2.65, z: -16.0, color: 0x35d6b4 },
+  ],
+  arches: [
+    { x: 0, y: 1.2, z: 4.0, width: 4.0, height: 4.2, rotationY: 0 },
+  ],
+  shards: [
+    { id: 'l3-s1', x: 0, y: 2.2, z: 6.5, label: 'Chamber Entry Shard' },
+    { id: 'l3-s2', x: -12, y: 2.85, z: -4.4, label: 'Meridian Shard' },
+    { id: 'l3-s3', x: 12, y: 2.85, z: -4.4, label: 'Zenith Shard' },
+  ],
+  conduit: { from: { x: 0, y: 1.3, z: 6.5 }, to: { x: 0, y: 2.7, z: -13.5 } },
   beacon: { x: 0, y: 2.65, z: -13.5, label: 'Central Star Map Altar' },
 };

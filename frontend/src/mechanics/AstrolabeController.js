@@ -113,6 +113,24 @@ export class AstrolabeStation {
     );
     this.elevationPivot.add(this.coreOrb);
 
+    // Holographic projection dome rings visible above active astrolabe
+    this.holoGroup = new THREE.Group();
+    this.holoGroup.position.y = 3.55;
+    this.holoGroup.visible = false;
+    const holoOuter = new THREE.Mesh(
+      new THREE.TorusGeometry(0.85, 0.018, 8, 36),
+      new THREE.MeshBasicMaterial({ color: 0x54e6ff, transparent: true, opacity: 0.65 })
+    );
+    const holoInner = new THREE.Mesh(
+      new THREE.TorusGeometry(0.55, 0.015, 8, 28),
+      new THREE.MeshBasicMaterial({ color: 0xd7b56d, transparent: true, opacity: 0.72 })
+    );
+    holoInner.rotation.x = Math.PI / 2;
+    this.holoGroup.add(holoOuter, holoInner);
+    this.holoOuter = holoOuter;
+    this.holoInner = holoInner;
+    this.group.add(this.holoGroup);
+
     // Floor interaction aura ring
     this.floorHalo = new THREE.Mesh(
       new THREE.RingGeometry(1.4, 1.65, 36),
@@ -194,6 +212,14 @@ export class AstrolabeStation {
     this.coreOrb.rotation.y += dt * (this.aligned ? 2.4 : 0.8);
     if (this.vernierRing) {
       this.vernierRing.rotation.z += dt * (this.aligned ? 1.4 : 0.45);
+    }
+    if (this.holoGroup) {
+      this.holoGroup.visible = isActiveStation || this.aligned;
+      if (this.holoGroup.visible) {
+        this.holoOuter.rotation.y += dt * 1.2;
+        this.holoInner.rotation.z -= dt * 1.6;
+        this.holoGroup.rotation.y = this.azimuthPivot.rotation.y;
+      }
     }
     this.floorHalo.material.opacity = this.aligned
       ? 0.72

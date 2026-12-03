@@ -576,7 +576,16 @@ export class GameEngine {
     );
 
     if (motion.jumpedThisFrame) this.audio.playJump();
-    if (motion.landedThisFrame) this.audio.playLand();
+    if (motion.landedThisFrame) {
+      this.audio.playLand();
+      this.particleEffects.spawnBurst(this.physics.position, {
+        count: 7,
+        color: 0x54e6ff,
+        speed: 2.2,
+        gravity: 7,
+        scale: 0.55,
+      });
+    }
     if (motion.speed > 0.8 && this.physics.grounded && !this.astrolabeController.isAdjusting) {
       this.audio.playFootstep(motion.sprinting);
     }

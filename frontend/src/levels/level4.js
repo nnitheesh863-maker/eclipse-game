@@ -83,5 +83,19 @@ export const level4Data = {
     { startX: 11, endX: 17, startZ: -1, endZ: 5, y: 2.05, radius: 2.6, speed: 0.92, phase: 1.1 },
     { startX: -3.5, endX: 3.5, startZ: -12, endZ: -12, y: 2.65, radius: 2.8, speed: 0.98, phase: 2.3 },
   ],
+  compassRose: { x: 0, y: 1.87, z: 2, radius: 2.8 },
+  braziers: [
+    { x: -16.5, y: 0.45, z: 18.2, color: 0xffb547 },
+    { x: -11.5, y: 0.45, z: 18.2, color: 0xffb547 },
+    { x: 0, y: 1.85, z: 4.8, color: 0x9274e8 },
+    { x: -2.8, y: 3.85, z: -24.5, color: 0x35d6b4 },
+    { x: 2.8, y: 3.85, z: -24.5, color: 0x35d6b4 },
+  ],
+  shards: [
+    { id: 'l4-s1', x: 0, y: 2.85, z: 2, label: 'Orbital Hub Shard' },
+    { id: 'l4-s2', x: 14, y: 3.45, z: 4.4, label: 'East Fracture Shard' },
+    { id: 'l4-s3', x: 0, y: 4.05, z: -14.2, label: 'North Fracture Shard' },
+  ],
+  conduit: { from: { x: 0, y: 3.1, z: -12 }, to: { x: 0, y: 3.9, z: -22 } },
   beacon: { x: 0, y: 3.85, z: -22, label: 'Elevated Observation Deck' },
 };
