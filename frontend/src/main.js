@@ -107,10 +107,25 @@ function launchLevel(levelId) {
       engine.pauseGame();
       openPauseMenu();
     },
+    onShowGuide: () => {
+      engine.pauseGame();
+      openSettings('how-to-play', () => engine.resumeGame());
+    },
   });
   uiRoot.appendChild(activeHud.render());
   engine.startLevel(levelId);
   socketService.emitSessionStatus({ levelId, status: 'active' });
+
+  // First-time guided How-to-Play briefing on Level 1 so players know every step
+  try {
+    if (levelId === 1 && !localStorage.getItem('eclipse_astrolabe_seen_guide')) {
+      localStorage.setItem('eclipse_astrolabe_seen_guide', '1');
+      engine.pauseGame();
+      openSettings('how-to-play', () => engine.resumeGame());
+    }
+  } catch {
+    // Ignore storage issues
+  }
 }
 
 function openPauseMenu() {

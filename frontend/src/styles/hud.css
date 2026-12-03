@@ -81,6 +81,38 @@
   font-size: 0.88rem;
 }
 
+.mission-steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+}
+
+.mission-step {
+  padding: 3px 8px;
+  border-radius: 6px;
+  font-size: 0.72rem;
+  color: rgba(243, 246, 255, 0.56);
+  border: 1px solid rgba(243, 246, 255, 0.14);
+  background: rgba(7, 20, 38, 0.55);
+}
+
+.mission-step.is-active {
+  color: var(--celestial-cyan);
+  border-color: var(--border-cyan);
+  background: rgba(16, 52, 82, 0.75);
+  font-weight: 600;
+}
+
+.mission-step.is-done {
+  color: var(--aurora-teal);
+  border-color: rgba(53, 214, 180, 0.48);
+  text-decoration: line-through;
+  opacity: 0.85;
+}
+
 .progress-track {
   width: 120px;
   height: 7px;

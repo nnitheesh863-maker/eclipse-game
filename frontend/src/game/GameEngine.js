@@ -200,6 +200,11 @@ export class GameEngine {
       penumbraExposure: 0,
       beaconReady: false,
       triangulationSolved: false,
+      starsIdentified: 0,
+      starsTotal: config.referenceStars.length,
+      shardsCollected: 0,
+      shardsTotal: config.shards?.length || 0,
+      currentStep: 1,
       objectiveText: `Scan ${config.referenceStars.length} reference stars (Press F)`,
       hintText: config.tutorialSteps?.[0] || '',
       interactionPrompt: '',
@@ -280,6 +285,7 @@ export class GameEngine {
         gravity: 3,
       });
       this.puzzleManager.recordProgress();
+      this.levelManager.spawnStationPillar(station.position);
       this.astrolabeController.exitAdjustment();
       this.state.emit('toast', {
         title: `${station.label} Aligned!`,
@@ -351,6 +357,7 @@ export class GameEngine {
     this.astrolabeController.exitAdjustment();
     this.playerAnimations.triggerAction('victory', 10);
     this.audio.playLevelComplete(isFinal);
+    this.levelManager.triggerBeaconShockwave();
     this.cinematics.playVictorySequence(this.levelManager.beaconPos, isFinal);
 
     const progressSummary = this.astrolabeController.getOverallProgress();
@@ -638,6 +645,16 @@ export class GameEngine {
     this.levelManager.updateBeacon(dt, beaconReady);
     this.cameraController.update(dt, this.physics.position);
 
+    // Point 3D waypoint chevron toward active step objective
+    if (beaconReady) {
+      this.levelManager.updateObjectiveWaypoint(this.levelManager.beaconPos, true, 0x35d6b4);
+    } else if (this.starTriangulation.solved) {
+      const nextStation = this.astrolabeController.stations.find((s) => !s.aligned);
+      this.levelManager.updateObjectiveWaypoint(nextStation?.position || null, Boolean(nextStation), 0xffb547);
+    } else {
+      this.levelManager.updateObjectiveWaypoint(null, false);
+    }
+
     // Compute dynamic prompt & AI hint
     let interactionPrompt = '';
     if (beaconReady && distToBeacon <= 3.1) {
@@ -711,12 +728,27 @@ export class GameEngine {
     const eclipsePhase =
       totality >= 0.9 ? 'Near Totality' : totality >= 0.6 ? 'Deep Umbra' : 'Partial Penumbra';
 
+    const shardsCollected = this.levelManager.shards.filter((s) => s.collected).length;
+    const shardsTotal = this.levelManager.shards.length;
+    const currentStep = !triSummary.solved
+      ? 1
+      : beaconReady
+        ? 4
+        : this.astrolabeController.isAdjusting
+          ? 3
+          : 2;
+
     this.state.patch({
       elapsedTime: this.elapsedTime,
       alignmentProgress: astroSummary.pct,
       stationsAligned: astroSummary.alignedCount,
       stationsTotal: astroSummary.total,
       triangulationSolved: triSummary.solved,
+      starsIdentified: triSummary.identifiedCount,
+      starsTotal: triSummary.totalStars,
+      shardsCollected,
+      shardsTotal,
+      currentStep,
       beaconReady,
       objectiveText,
       eclipsePhase,

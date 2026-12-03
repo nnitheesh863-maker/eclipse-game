@@ -1,7 +1,8 @@
 export class GameHUD {
-  constructor({ engine, onPause }) {
+  constructor({ engine, onPause, onShowGuide }) {
     this.engine = engine;
     this.onPause = onPause;
+    this.onShowGuide = onShowGuide;
     this.el = null;
     this._refs = {};
     this._unsubscribe = null;
@@ -15,9 +16,10 @@ export class GameHUD {
       <header class="hud-top-bar">
         <div class="hud-card hud-primary-card">
           <div class="hud-level-pill">
-            <span class="badge" data-ref="levelBadge">Level 1</span>
+            <span class="badge" data-ref="levelBadge">L1</span>
             <strong data-ref="levelName">The First Alignment</strong>
             <span class="badge badge-easy" data-ref="diffBadge">Easy</span>
+            <span class="badge" data-ref="shardsBadge" hidden>Shards 0/4</span>
           </div>
           <div class="hud-objective-bar">
             <span data-ref="objectiveText">Locate reference stars</span>
@@ -26,6 +28,12 @@ export class GameHUD {
             </div>
             <span class="mono-readout" data-ref="progressPct">0%</span>
           </div>
+          <ol class="mission-steps" aria-label="How to complete this level">
+            <li class="mission-step is-active" data-step="1">1. Scan Stars [F]</li>
+            <li class="mission-step" data-step="2">2. Reach Astrolabe [E]</li>
+            <li class="mission-step" data-step="3">3. Align Umbra [Enter]</li>
+            <li class="mission-step" data-step="4">4. Ignite Beacon [E]</li>
+          </ol>
         </div>
 
         <div class="hud-card hud-timer-box" data-ref="timerBox">
@@ -40,6 +48,7 @@ export class GameHUD {
             <div class="mono-readout" style="font-weight: 700;" data-ref="attemptsText">4 / 4</div>
           </div>
           <button class="btn btn-cyan hud-scan-btn" data-action="scan-star" title="Scan reference star (F)">Scan Star</button>
+          <button class="btn hud-guide-btn" data-action="guide" title="How to Play">?</button>
           <button class="btn hud-restart-btn" data-action="restart-level" title="Instant Restart (R)">Restart</button>
           <button class="btn hud-pause-btn" data-action="pause" title="Pause (Esc)">Pause</button>
         </div>
@@ -104,11 +113,13 @@ export class GameHUD {
     root.querySelectorAll('[data-ref]').forEach((node) => {
       this._refs[node.dataset.ref] = node;
     });
+    this._stepItems = Array.from(root.querySelectorAll('.mission-step'));
 
     root.addEventListener('click', (e) => {
       const btn = e.target.closest('[data-action], [data-adj]');
       if (!btn) return;
       if (btn.dataset.action === 'pause') this.onPause();
+      if (btn.dataset.action === 'guide') this.onShowGuide?.();
       if (btn.dataset.action === 'restart-level') {
         this.engine.startLevel(this.engine.state.levelId);
       }
@@ -158,7 +169,7 @@ export class GameHUD {
 
       knob.style.transform = `translate(${dx}px, ${dy}px)`;
       const normX = dx / maxRadius;
-      const normY = -dy / maxRadius; // Up on screen = forward (+1)
+      const normY = -dy / maxRadius;
       const sprinting = dist > maxRadius * 0.78;
       this.engine.inputController.setTouchAxes(normX, normY, sprinting);
     };
@@ -202,9 +213,30 @@ export class GameHUD {
     r.diffBadge.textContent = state.difficulty.charAt(0).toUpperCase() + state.difficulty.slice(1);
     r.diffBadge.className = `badge badge-${state.difficulty}`;
 
+    if (r.shardsBadge) {
+      r.shardsBadge.hidden = !state.shardsTotal;
+      if (state.shardsTotal) {
+        r.shardsBadge.textContent = `Shards ${state.shardsCollected}/${state.shardsTotal}`;
+      }
+    }
+
     r.objectiveText.textContent = state.objectiveText;
     r.progressFill.style.width = `${state.alignmentProgress}%`;
     r.progressPct.textContent = `${state.alignmentProgress}%`;
+
+    // Update 4-step live mission checklist
+    if (this._stepItems) {
+      for (const item of this._stepItems) {
+        const stepNum = Number(item.dataset.step);
+        const isDone =
+          (stepNum === 1 && state.triangulationSolved) ||
+          (stepNum === 2 && state.currentStep > 2) ||
+          (stepNum === 3 && state.beaconReady);
+        const isActive = stepNum === state.currentStep;
+        item.classList.toggle('is-done', isDone);
+        item.classList.toggle('is-active', isActive && !isDone);
+      }
+    }
 
     const totalSec = Math.ceil(state.dawnRemaining);
     const mins = Math.floor(totalSec / 60);

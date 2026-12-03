@@ -7,6 +7,7 @@ export class CelestialBodies {
     parentGroup.add(this.group);
 
     this.referenceStarMeshes = [];
+    this.constellationLine = null;
     this.time = 0;
     this._buildSunAndMoon();
   }
@@ -77,6 +78,12 @@ export class CelestialBodies {
       });
     }
     this.referenceStarMeshes = [];
+    if (this.constellationLine) {
+      this.group.remove(this.constellationLine);
+      this.constellationLine.geometry.dispose();
+      this.constellationLine.material.dispose();
+      this.constellationLine = null;
+    }
 
     const radius = 78;
     for (const star of stars) {
@@ -119,9 +126,35 @@ export class CelestialBodies {
   markStarIdentified(starId) {
     const entry = this.referenceStarMeshes.find((s) => s.starId === starId);
     if (!entry) return;
+    entry.data.identified = true;
     entry.core.material.color.setHex(0x35d6b4);
     entry.halo.material.color.setHex(0x35d6b4);
-    entry.halo.material.opacity = 0.85;
+    entry.halo.material.opacity = 0.9;
+    this._rebuildConstellationArc();
+  }
+
+  _rebuildConstellationArc() {
+    if (this.constellationLine) {
+      this.group.remove(this.constellationLine);
+      this.constellationLine.geometry.dispose();
+      this.constellationLine.material.dispose();
+      this.constellationLine = null;
+    }
+    const pts = this.referenceStarMeshes
+      .filter((e) => e.data.identified)
+      .map((e) => e.worldPos);
+    if (pts.length < 2) return;
+    if (pts.length >= 3) {
+      pts.push(pts[0]); // Close celestial triangle/polygon
+    }
+    const geo = new THREE.BufferGeometry().setFromPoints(pts);
+    const mat = new THREE.LineBasicMaterial({
+      color: 0xd7b56d,
+      transparent: true,
+      opacity: 0.78,
+    });
+    this.constellationLine = new THREE.Line(geo, mat);
+    this.group.add(this.constellationLine);
   }
 
   getReferenceStarMeshes() {

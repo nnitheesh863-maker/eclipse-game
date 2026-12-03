@@ -32,6 +32,10 @@ export class LevelManager {
     this.brazierFlames = [];
     this.spyglasses = [];
     this.conduitLine = null;
+    this.waypointGroup = null;
+    this.energyPillars = [];
+    this.shockwaveRing = null;
+    this.shockwaveProgress = -1;
     this._time = 0;
   }
 
@@ -45,6 +49,10 @@ export class LevelManager {
     this.brazierFlames = [];
     this.spyglasses = [];
     this.conduitLine = null;
+    this.waypointGroup = null;
+    this.energyPillars = [];
+    this.shockwaveRing = null;
+    this.shockwaveProgress = -1;
     this._time = 0;
 
     const config = getLevelConfig(levelId, difficultyOverride);
@@ -77,8 +85,85 @@ export class LevelManager {
     if (config.conduit) this._buildConduit(config.conduit);
 
     this._buildBeacon(config.beacon);
+    this._buildWaypointMarker();
 
     return config;
+  }
+
+  _buildWaypointMarker() {
+    const group = new THREE.Group();
+    const chevron = new THREE.Mesh(
+      new THREE.ConeGeometry(0.32, 0.68, 4),
+      new THREE.MeshBasicMaterial({ color: 0x54e6ff, transparent: true, opacity: 0.92 })
+    );
+    chevron.rotation.x = Math.PI; // Point downward
+    chevron.position.y = 4.2;
+    group.add(chevron);
+
+    const pulseRing = new THREE.Mesh(
+      new THREE.RingGeometry(0.65, 0.85, 24),
+      new THREE.MeshBasicMaterial({
+        color: 0xd7b56d,
+        transparent: true,
+        opacity: 0.72,
+        side: THREE.DoubleSide,
+      })
+    );
+    pulseRing.rotation.x = -Math.PI / 2;
+    pulseRing.position.y = 0.08;
+    group.add(pulseRing);
+
+    group.visible = false;
+    this.sceneManager.levelGroup.add(group);
+    this.waypointGroup = group;
+    this.waypointChevron = chevron;
+    this.waypointPulseRing = pulseRing;
+  }
+
+  spawnStationPillar(pos) {
+    const pillar = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.18, 0.55, 42, 16, 1, true),
+      new THREE.MeshBasicMaterial({
+        color: 0x35d6b4,
+        transparent: true,
+        opacity: 0.42,
+        side: THREE.DoubleSide,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending,
+      })
+    );
+    pillar.position.set(pos.x, pos.y + 21, pos.z);
+    this.sceneManager.levelGroup.add(pillar);
+    this.energyPillars.push(pillar);
+  }
+
+  triggerBeaconShockwave() {
+    if (this.shockwaveRing) return;
+    const ring = new THREE.Mesh(
+      new THREE.RingGeometry(0.8, 1.35, 48),
+      new THREE.MeshBasicMaterial({
+        color: 0x54e6ff,
+        transparent: true,
+        opacity: 0.95,
+        side: THREE.DoubleSide,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending,
+      })
+    );
+    ring.rotation.x = -Math.PI / 2;
+    ring.position.set(this.beaconPos.x, this.beaconPos.y + 0.15, this.beaconPos.z);
+    this.sceneManager.levelGroup.add(ring);
+    this.shockwaveRing = ring;
+    this.shockwaveProgress = 0;
+  }
+
+  updateObjectiveWaypoint(targetPos, visible = true, colorHex = 0x54e6ff) {
+    if (!this.waypointGroup) return;
+    this.waypointGroup.visible = Boolean(visible && targetPos);
+    if (visible && targetPos) {
+      this.waypointGroup.position.copy(targetPos);
+      this.waypointChevron.material.color.setHex(colorHex);
+    }
   }
 
   _buildCompassRose({ x, y, z, radius }) {
@@ -355,6 +440,29 @@ export class LevelManager {
     if (this.conduitLine) {
       this.conduitLine.material.color.setHex(ready ? 0x35d6b4 : 0x54e6ff);
       this.conduitLine.material.opacity = ready ? 0.9 : 0.25;
+    }
+
+    for (const p of this.energyPillars) {
+      p.rotation.y += dt * 1.4;
+      p.material.opacity = 0.34 + Math.sin(this._time * 4) * 0.1;
+    }
+
+    if (this.waypointGroup?.visible) {
+      this.waypointChevron.rotation.y += dt * 2.4;
+      this.waypointChevron.position.y = 4.2 + Math.sin(this._time * 3.8) * 0.28;
+      const scale = 1 + (this._time % 1.2) * 0.65;
+      this.waypointPulseRing.scale.setScalar(scale);
+      this.waypointPulseRing.material.opacity = Math.max(0, 0.85 - (this._time % 1.2) * 0.7);
+    }
+
+    if (this.shockwaveRing && this.shockwaveProgress >= 0) {
+      this.shockwaveProgress = Math.min(1, this.shockwaveProgress + dt * 0.85);
+      const s = 1 + this.shockwaveProgress * 18;
+      this.shockwaveRing.scale.setScalar(s);
+      this.shockwaveRing.material.opacity = Math.max(0, 0.95 * (1 - this.shockwaveProgress));
+      if (this.shockwaveProgress >= 1) {
+        this.shockwaveRing.visible = false;
+      }
     }
 
     if (!this.beaconCore) return;

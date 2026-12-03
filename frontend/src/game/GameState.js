@@ -31,6 +31,11 @@ export class GameState {
     this.interactionPrompt = '';
     this.beaconReady = false;
     this.triangulationSolved = false;
+    this.starsIdentified = 0;
+    this.starsTotal = 3;
+    this.shardsCollected = 0;
+    this.shardsTotal = 0;
+    this.currentStep = 1;
     this.lastAccuracy = 100;
     this.unlockedLevel = 1;
     this.completedLevels = {};

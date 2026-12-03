@@ -88,6 +88,10 @@
     padding: 6px 10px;
   }
 
+  .mission-steps {
+    display: none;
+  }
+
   .progress-track {
     width: 84px;
   }

@@ -7,12 +7,13 @@ class SocketService {
   constructor() {
     this.socket = null;
     this.listeners = new Map();
+    this._connecting = false;
   }
 
-  connect() {
-    // On Vercel serverless production without an external/Fluid Socket.IO endpoint,
-    // skip opening a persistent WebSocket loop so REST + polling work with zero console errors.
-    if (!SOCKET_URL) {
+  async connect() {
+    // Only connect Socket.IO if an explicit URL exists AND backend responds healthy,
+    // preventing repeated ERR_CONNECTION_REFUSED console spam when running frontend standalone.
+    if (!SOCKET_URL || this._connecting) {
       return null;
     }
 
@@ -22,12 +23,20 @@ class SocketService {
       return this.socket;
     }
 
+    this._connecting = true;
+    const healthy = await api.checkHealth(900);
+    this._connecting = false;
+
+    if (!healthy) {
+      return null;
+    }
+
     this.socket = io(SOCKET_URL, {
       autoConnect: true,
       reconnection: true,
-      reconnectionAttempts: 8,
-      reconnectionDelay: 1200,
-      transports: ['polling', 'websocket'],
+      reconnectionAttempts: 5,
+      reconnectionDelay: 2000,
+      transports: ['websocket', 'polling'],
       auth: {
         token: api.getToken(),
       },

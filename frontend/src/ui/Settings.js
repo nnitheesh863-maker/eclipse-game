@@ -16,12 +16,14 @@ export class Settings {
         <div class="modal-header">
           <h2 class="display-title">${
             this.initialTab === 'how-to-play'
-              ? 'How to Play'
+              ? 'How to Play & Complete Levels'
               : this.initialTab === 'credits'
                 ? 'Credits'
                 : 'Settings & Controls'
           }</h2>
-          <button class="btn" data-action="close">Back</button>
+          <button class="btn btn-primary" data-action="close">${
+            this.initialTab === 'how-to-play' ? 'Start / Resume' : 'Back'
+          }</button>
         </div>
 
         ${
@@ -74,6 +76,16 @@ export class Settings {
             `
                 : ''
             }
+
+            <div style="padding:14px; border-radius:10px; border:1px solid var(--border-brass); background:rgba(16,45,80,0.52);">
+              <strong style="color:var(--warm-gold);">4 Steps to Complete Every Level</strong>
+              <ol style="margin:8px 0 0; padding-left:20px; line-height:1.65; color:rgba(243,246,255,0.92); font-size:0.92rem;">
+                <li><strong>Scan Reference Stars:</strong> Press <strong>F</strong> (or tap <strong>Scan</strong>) until all sky stars are recorded (3/3 in Level 1). Golden constellation lines will link them!</li>
+                <li><strong>Reach the Astrolabe:</strong> Follow the glowing floating waypoint marker across the bridges. <em>Warning: dark basalt tiles crumble 2.0 seconds after you step on them — keep moving!</em></li>
+                <li><strong>Align the Umbra:</strong> Stand at the Astrolabe and press <strong>E</strong> (or tap <strong>Use</strong>). Adjust Azimuth (<strong>A / D</strong>) and Elevation (<strong>W / S</strong>) until the dark Umbra overlaps the golden reticle, then press <strong>Enter</strong> (or <strong>Confirm</strong>).</li>
+                <li><strong>Ignite the Celestial Beacon:</strong> Follow the emerald energy beam to the final Beacon platform and press <strong>E</strong> before the Dawn Countdown reaches 00:00!</li>
+              </ol>
+            </div>
 
             <div style="margin-top:8px; padding:14px; border-radius:10px; border:1px solid var(--border-cyan); background:rgba(16,45,80,0.42);">
               <strong style="color:var(--celestial-cyan);">Observatory Controls & Mechanics</strong>
